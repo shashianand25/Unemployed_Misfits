@@ -263,7 +263,7 @@ Return ONLY valid JSON matching this exact schema:
   "targetRoles": ["3 to 5 realistic job or internship titles this candidate should apply to right now"],
   "skills": ["Up to 18 concrete technical, tool, framework, and domain skills from the resume"],
   "strengths": ["2 to 4 concise bullet highlights of real projects, impact, or achievements from the resume"],
-  "preferredLocation": "City/Country mentioned in resume if relevant, else empty string",
+  "preferredLocation": "Country or City, Country inferred from resume address, university, work history, or phone code (e.g. 'Bengaluru, India', 'India', 'United States', 'London, UK'), else empty string",
   "searchQueries": ["3 focused search keyword phrases to find matching jobs/internships"],
   "summary": "2 concise sentences summarizing their strongest qualifications and what roles/internships fit them best.",
   "resumeExcerpt": "Short 800-char plain-text summary of their resume experience, education & projects for downstream matching"
@@ -328,7 +328,7 @@ async def rank_jobs_with_resume(
             "degrees": j.get("degrees", ""),
             "details": (j.get("fullDescription") or j.get("description") or "")[:520],
         }
-        for j in jobs[:18]
+        for j in jobs[:24]
     ]
 
     prompt = f"""You are an expert technical recruiter evaluating both skill fit AND hard eligibility requirements.

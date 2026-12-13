@@ -45,10 +45,25 @@ GREENHOUSE_BOARDS: list[tuple[str, str]] = [
     ("scaleai", "Scale AI"),
     ("duolingo", "Duolingo"),
     ("discord", "Discord"),
+    ("rubrik", "Rubrik"),
+    ("gitlab", "GitLab"),
+    ("canonical", "Canonical"),
+    ("groww", "Groww"),
+    ("zscaler", "Zscaler"),
+    ("elastic", "Elastic"),
+    ("mongodb", "MongoDB"),
+    ("vercel", "Vercel"),
+    ("twilio", "Twilio"),
+    ("okta", "Okta"),
+    ("samsara", "Samsara"),
+    ("druva", "Druva"),
 ]
 
 LEVER_BOARDS: list[tuple[str, str]] = [
     ("palantir", "Palantir"),
+    ("cred", "CRED"),
+    ("meesho", "Meesho"),
+    ("paytm", "Paytm"),
 ]
 
 ASHBY_BOARDS: list[tuple[str, str]] = [
@@ -57,6 +72,14 @@ ASHBY_BOARDS: list[tuple[str, str]] = [
     ("linear", "Linear"),
     ("ramp", "Ramp"),
     ("replit", "Replit"),
+    ("coderabbit", "CodeRabbit"),
+    ("composio", "Composio"),
+    ("sarvam", "Sarvam AI"),
+    ("snowflake", "Snowflake"),
+    ("notion", "Notion"),
+    ("cohere", "Cohere"),
+    ("langchain", "LangChain"),
+    ("elevenlabs", "ElevenLabs"),
 ]
 
 GROUNDED_SOURCE_DOMAINS: dict[str, list[str]] = {
@@ -71,7 +94,9 @@ INTERN_PATTERNS = re.compile(r"\b(intern|internship|co-op|coop|apprentice|studen
 
 STOP_WORDS = {
     "a", "an", "the", "and", "or", "for", "of", "in", "on", "to", "with",
-    "role", "job", "jobs", "position", "engineer", "developer", "associate",
+    "role", "job", "jobs", "position", "associate", "intern", "internship",
+    "coop", "co-op", "trainee", "remote", "india", "bengaluru", "bangalore",
+    "united", "states", "europe", "usa", "uk", "new", "grad",
 }
 
 
@@ -171,6 +196,60 @@ def _tokenize_terms(text: str) -> list[str]:
     return list(dict.fromkeys(w for w in words if w not in STOP_WORDS))
 
 
+REGION_ALIASES: dict[str, tuple[str, ...]] = {
+    "india": (
+        "india", "bengaluru", "bangalore", "hyderabad", "pune", "mumbai",
+        "delhi", "ncr", "gurgaon", "gurugram", "noida", "chennai", "kolkata",
+        "ahmedabad", "apac",
+    ),
+    "europe": (
+        "europe", "eu", "emea", "uk", "united kingdom", "london", "berlin",
+        "germany", "amsterdam", "netherlands", "dublin", "ireland", "paris",
+        "france", "spain", "madrid", "barcelona", "poland", "warsaw", "sweden",
+        "zurich", "switzerland",
+    ),
+    "united states": (
+        "united states", "usa", "u.s.", "us", "san francisco", "new york",
+        "nyc", "seattle", "austin", "boston", "chicago", "los angeles",
+        "palo alto", "mountain view", "menlo park", "california", "texas",
+        "north america",
+    ),
+}
+
+WORLDWIDE_REMOTE_RE = re.compile(
+    r"^(remote|anywhere|worldwide|global|remote\s*[-–/]\s*(worldwide|global|anywhere))$",
+    re.I,
+)
+US_LOCKED_RE = re.compile(r"\b(usa|u\.s\.|united states|us only|north america|canada)\b", re.I)
+
+
+def _location_matches_filter(job_location: str, location_filter: str, is_remote: bool) -> bool:
+    if not location_filter.strip():
+        return True
+    low_loc = (job_location or "").lower().strip()
+    low_filter = location_filter.lower().strip()
+
+    # Build expanded region/city tokens with strict word boundaries (avoids "india" matching "indianapolis")
+    tokens: list[str] = []
+    for key, aliases in REGION_ALIASES.items():
+        if re.search(rf"\b{re.escape(key)}\b", low_filter) or any(
+            re.search(rf"\b{re.escape(a)}\b", low_filter) for a in aliases[:4]
+        ):
+            tokens.extend(aliases)
+    for tok in re.findall(r"[a-z0-9]+", low_filter):
+        if len(tok) >= 2 and tok not in tokens:
+            tokens.append(tok)
+
+    for tok in tokens:
+        if re.search(rf"\b{re.escape(tok)}\b", low_loc):
+            return True
+
+    # Allow truly worldwide/unrestricted remote jobs, but reject US-locked remote like "Remote in USA"
+    if is_remote and WORLDWIDE_REMOTE_RE.match(low_loc) and not US_LOCKED_RE.search(low_loc):
+        return True
+    return False
+
+
 def _keyword_relevance(
     title: str,
     description: str,
@@ -192,12 +271,9 @@ def _keyword_relevance(
 
     low_title = title.lower()
     low_desc = description.lower()
-    low_loc = location.lower()
 
-    if location_filter:
-        loc_tokens = [t for t in re.findall(r"[a-z0-9]+", location_filter.lower()) if len(t) >= 2]
-        if loc_tokens and not any(t in low_loc for t in loc_tokens) and not (is_remote and "remote" in low_loc):
-            return -50
+    if location_filter and not _location_matches_filter(location, location_filter, is_remote):
+        return -50
 
     score = 0
     for term in query_terms:
@@ -215,6 +291,8 @@ def _keyword_relevance(
 
     if job_type_filter == "internship" and detected_job_type == "Internship":
         score += 15
+    if location_filter and _location_matches_filter(location, location_filter, False):
+        score += 18
     if is_remote:
         score += 3
     return score
@@ -568,7 +646,11 @@ def _is_specific_job_url(url: str) -> bool:
     try:
         parsed = urlparse(url)
         path = parsed.path.rstrip("/")
+        low_full = url.lower()
         if path in ("", "/jobs", "/careers", "/en/jobs", "/en/careers") and not parsed.query:
+            return False
+        # Reject generic search listing URLs rather than specific postings
+        if path.endswith("/search") or "/q-" in path or "simplyhired.co.in/search" in low_full:
             return False
         return True
     except Exception:
@@ -624,15 +706,18 @@ async def _fetch_gemini_grounded_jobs(
     domains: list[str] = []
     for src in grounded_sources:
         domains.extend(GROUNDED_SOURCE_DOMAINS.get(src, []))
+    if location and any(tok in location.lower() for tok in ("india", "bengaluru", "bangalore", "hyderabad", "pune", "mumbai", "delhi")):
+        domains.extend(["internshala.com", "wellfound.com", "linkedin.com/jobs"])
 
     role_kind = "internships" if job_type == "internship" else "full-time roles" if job_type == "full-time" else "jobs and internships"
-    loc_clause = f"in {location}" if location else "globally or remote"
+    loc_clause = f"specifically in {location}" if location else "globally or remote"
     remote_clause = "Focus on remote roles." if remote_only else ""
     platforms_str = ", ".join(grounded_sources)
 
     prompt = f"""Today is {today_str}. Search Google for real, currently open {role_kind} matching "{query}" {loc_clause}. {remote_clause}
-Focus on these platforms: {platforms_str} (e.g. {', '.join(domains[:5])}).
+Focus on these platforms: {platforms_str} (e.g. {', '.join(list(dict.fromkeys(domains))[:6])}).
 Candidate target role: {target_role or query}. Skills: {', '.join(skills[:10]) or 'software engineering'}.
+{f'CRITICAL LOCATION REQUIREMENT: Only return jobs actually located in {location} or explicitly open to remote candidates in {location}. Do NOT return US-only jobs.' if location else ''}
 
 Return ONLY a valid JSON array of up to 8 real open postings found in Google Search results. Each item:
 {{
@@ -653,7 +738,7 @@ Only include real URLs returned by search."""
     try:
         raw_jobs, grounding_urls, model_used = await asyncio.wait_for(
             llm_service.generate_grounded_jobs(prompt),
-            timeout=14.0,
+            timeout=22.0,
         )
     except Exception as exc:
         logger.warning("Gemini grounded search skipped cleanly: %s", exc)
@@ -821,6 +906,8 @@ async def search_jobs(
 
     if not scored_pool and location:
         for job in raw_pool:
+            if US_LOCKED_RE.search(job.get("location", "")) and not _location_matches_filter("united states", location, False):
+                continue
             rel = _keyword_relevance(
                 title=job["title"],
                 description=job.get("description", ""),
@@ -833,22 +920,28 @@ async def search_jobs(
                 remote_only=remote_only,
                 is_remote=bool(job.get("remote")),
             )
-            if rel >= 16:
+            if rel >= 16 and job.get("remote"):
                 scored_pool.append((rel, job))
 
     scored_pool.sort(key=lambda pair: (pair[0], pair[1].get("postedTs", 0.0)), reverse=True)
     seen_urls: set[str] = set()
     seen_pairs: set[tuple[str, str]] = set()
+    source_counts: dict[str, int] = {}
     top_candidates: list[dict[str, Any]] = []
     for _, job in scored_pool:
         url_key = job["applyUrl"].rstrip("/").lower()
         pair_key = (job["title"].lower(), job["company"].lower())
         if url_key in seen_urls or pair_key in seen_pairs:
             continue
+        src = job.get("source", "")
+        # Prevent US-centric SimplifyJobs feed from crowding out global/local/grounded boards
+        if not location and src == "Internship Boards" and source_counts.get(src, 0) >= 6:
+            continue
         seen_urls.add(url_key)
         seen_pairs.add(pair_key)
+        source_counts[src] = source_counts.get(src, 0) + 1
         top_candidates.append(job)
-        if len(top_candidates) >= 18:
+        if len(top_candidates) >= 24:
             break
 
     # Fetch full Greenhouse descriptions for top candidates before AI ranking/eligibility audit
