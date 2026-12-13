@@ -1,14 +1,10 @@
+import { useThemeColors } from '../hooks/useThemeColors';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { DEMO_ANALYSIS } from '../data/demoData';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
-const C = {
-  bg: '#0a0a0f', surface: '#12121a', surface2: '#1a1a2e', border: '#2a2a3e',
-  text: '#f0f0ff', textSec: '#8888aa', violet: '#7c3aed', blue: '#3b82f6',
-  green: '#10b981', orange: '#f59e0b',
-};
 
 const CHART_DATA = [
   { skill: 'Python', required: 5, yours: 4 },
@@ -19,6 +15,7 @@ const CHART_DATA = [
 ];
 
 function ScoreArc({ score }: { score: number }) {
+  const C = useThemeColors();
   const radius = 80;
   const cx = 110;
   const cy = 110;
@@ -76,6 +73,7 @@ function ScoreArc({ score }: { score: number }) {
 }
 
 export default function SkillGapPage() {
+  const C = useThemeColors();
   const navigate = useNavigate();
   const { jobAnalysis } = useAppStore();
   const analysis = jobAnalysis || DEMO_ANALYSIS;

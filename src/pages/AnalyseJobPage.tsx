@@ -2,21 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../store/useAppStore';
 import { BACKEND_JOB_DESCRIPTION, DEMO_ANALYSIS } from '../data/demoData';
-
-const C = {
-  bg: '#0a0a0f', surface: '#12121a', surface2: '#1a1a2e', border: '#2a2a3e',
-  text: '#f0f0ff', textSec: '#8888aa', violet: '#7c3aed', blue: '#3b82f6', green: '#10b981',
-};
+import { useThemeColors } from '../hooks/useThemeColors';
 
 const ANALYSIS_STEPS = [
-  'Reading job requirements...',
-  'Extracting technical skills...',
-  'Comparing your profile...',
-  'Identifying skill gaps...',
-  'Generating your roadmap...',
+  'Extracting required skills from job description',
+  'Comparing with your existing skills profile',
+  'Identifying skill gaps and missing technologies',
+  'Generating personalised project roadmap',
 ];
 
 export default function AnalyseJobPage() {
+  const C = useThemeColors();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [jobDesc, setJobDesc] = useState('');

@@ -1,4 +1,4 @@
-import type { UserProfile, JobAnalysis, Application, InterviewQuestion } from '../types';
+import type { UserProfile, JobAnalysis, Application, InterviewQuestion, AutoApplyJob, EmailThread } from '../types';
 
 export const DEMO_USER: UserProfile = {
   name: 'Alex Morgan',
@@ -149,7 +149,7 @@ export const DEMO_APPLICATIONS: Application[] = [
   },
 ];
 
-// Alias for backwards compatibility: InterviewQuestion[] = [
+export const DEMO_INTERVIEW_QUESTIONS: InterviewQuestion[] = [
   {
     id: 'q-1',
     question: 'What is Redis and how does it differ from a traditional relational database like PostgreSQL?',
@@ -234,3 +234,161 @@ export const DEMO_APPLICATIONS: Application[] = [
 
 // Alias for backwards compatibility
 export const DEMO_QUESTIONS = DEMO_INTERVIEW_QUESTIONS;
+
+export const DEMO_AUTO_APPLY_JOBS: AutoApplyJob[] = [
+  {
+    id: 'aaj-1',
+    company: 'Nexora Labs',
+    role: 'Backend Engineering Intern',
+    location: 'San Francisco, CA',
+    type: 'Remote',
+    salary: '$25–32/hr',
+    requiredSkills: ['Python', 'PostgreSQL', 'Redis', 'Docker', 'REST APIs'],
+    matchScore: 60,
+    source: 'LinkedIn',
+    postedAgo: '2 days ago',
+    status: 'new',
+  },
+  {
+    id: 'aaj-2',
+    company: 'Cloudrift',
+    role: 'Junior Python Developer',
+    location: 'New York, NY',
+    type: 'Hybrid',
+    salary: '$28–35/hr',
+    requiredSkills: ['Python', 'REST APIs', 'PostgreSQL', 'AWS'],
+    matchScore: 72,
+    source: 'Indeed',
+    postedAgo: '1 day ago',
+    status: 'applied',
+    applicationSentAt: '2025-11-24T10:00:00Z',
+    emailThreadId: 'thread-1',
+  },
+  {
+    id: 'aaj-3',
+    company: 'Buildstack',
+    role: 'Software Engineering Intern',
+    location: 'Austin, TX',
+    type: 'On-site',
+    salary: '$22–28/hr',
+    requiredSkills: ['Python', 'SQL', 'REST APIs', 'Git'],
+    matchScore: 80,
+    source: 'Company Website',
+    postedAgo: '3 hours ago',
+    status: 'replied',
+    applicationSentAt: '2025-11-23T14:00:00Z',
+    emailThreadId: 'thread-2',
+  },
+  {
+    id: 'aaj-4',
+    company: 'Synapse IO',
+    role: 'API Developer Intern',
+    location: 'Remote',
+    type: 'Remote',
+    salary: '$20–26/hr',
+    requiredSkills: ['Python', 'REST APIs', 'PostgreSQL'],
+    matchScore: 85,
+    source: 'LinkedIn',
+    postedAgo: '5 hours ago',
+    status: 'interview',
+    applicationSentAt: '2025-11-22T09:00:00Z',
+    emailThreadId: 'thread-3',
+  },
+  {
+    id: 'aaj-5',
+    company: 'DataPulse',
+    role: 'Backend Intern',
+    location: 'Remote',
+    type: 'Remote',
+    salary: '$24–30/hr',
+    requiredSkills: ['Python', 'PostgreSQL', 'Redis'],
+    matchScore: 68,
+    source: 'Indeed',
+    postedAgo: '1 day ago',
+    status: 'new',
+  },
+  {
+    id: 'aaj-6',
+    company: 'Orbify',
+    role: 'Python Developer Intern',
+    location: 'London, UK',
+    type: 'Hybrid',
+    requiredSkills: ['Python', 'REST APIs', 'SQL', 'Docker'],
+    matchScore: 74,
+    source: 'LinkedIn',
+    postedAgo: '4 days ago',
+    status: 'new',
+  },
+];
+
+export const DEMO_EMAIL_THREADS: EmailThread[] = [
+  {
+    id: 'thread-1',
+    company: 'Cloudrift',
+    role: 'Junior Python Developer',
+    status: 'sent',
+    messages: [
+      {
+        id: 'msg-1-1',
+        from: 'alex.morgan@gmail.com',
+        to: 'careers@cloudrift.io',
+        subject: 'Application — Junior Python Developer',
+        body: `Dear Cloudrift Hiring Team,\n\nI am writing to express my strong interest in the Junior Python Developer position at Cloudrift. As a Computer Science graduate with hands-on experience in Python, PostgreSQL, and REST APIs, I believe I am a strong fit for this role.\n\nI recently built a Distributed Job Queue System using Python, PostgreSQL, and Redis that demonstrates my ability to design and implement production-grade backend systems. This project highlights exactly the skills your team is looking for.\n\nI would love the opportunity to discuss how I can contribute to Cloudrift's engineering team.\n\nBest regards,\nAlex Morgan`,
+        timestamp: '2025-11-24T10:00:00Z',
+        isFromUser: true,
+      },
+    ],
+  },
+  {
+    id: 'thread-2',
+    company: 'Buildstack',
+    role: 'Software Engineering Intern',
+    status: 'replied',
+    messages: [
+      {
+        id: 'msg-2-1',
+        from: 'alex.morgan@gmail.com',
+        to: 'hiring@buildstack.com',
+        subject: 'Application — Software Engineering Intern',
+        body: `Dear Buildstack Team,\n\nI am excited to apply for the Software Engineering Intern position. With my background in Python, SQL, and REST API development, I am confident I can make an immediate contribution to your engineering team.\n\nI have been building a Distributed Job Queue System as part of my portfolio — a project that demonstrates backend design, database management, and API development at scale.\n\nThank you for considering my application.\n\nBest,\nAlex Morgan`,
+        timestamp: '2025-11-23T14:00:00Z',
+        isFromUser: true,
+      },
+      {
+        id: 'msg-2-2',
+        from: 'sarah.jones@buildstack.com',
+        to: 'alex.morgan@gmail.com',
+        subject: 'Re: Application — Software Engineering Intern',
+        body: `Hi Alex,\n\nThank you for your application! We were impressed by your Distributed Job Queue project — it's exactly the kind of practical, hands-on experience we look for.\n\nWe'd love to schedule a 30-minute intro call. Are you available this week?\n\nBest,\nSarah Jones\nTalent Acquisition, Buildstack`,
+        timestamp: '2025-11-24T09:30:00Z',
+        isFromUser: false,
+      },
+    ],
+  },
+  {
+    id: 'thread-3',
+    company: 'Synapse IO',
+    role: 'API Developer Intern',
+    status: 'interview_booked',
+    messages: [
+      {
+        id: 'msg-3-1',
+        from: 'alex.morgan@gmail.com',
+        to: 'talent@synapse.io',
+        subject: 'Application — API Developer Intern',
+        body: `Dear Synapse IO Team,\n\nI am applying for the API Developer Intern role. I have strong experience with Python REST API development using FastAPI and PostgreSQL, and I am currently extending my skills to include Redis and Docker.\n\nMy portfolio project — a Distributed Job Queue System with a full REST API layer — is a direct demonstration of the skills you require.\n\nLooking forward to hearing from you.\n\nAlex Morgan`,
+        timestamp: '2025-11-22T09:00:00Z',
+        isFromUser: true,
+      },
+      {
+        id: 'msg-3-2',
+        from: 'recruiting@synapse.io',
+        to: 'alex.morgan@gmail.com',
+        subject: 'Interview Invitation — Synapse IO',
+        body: `Hi Alex,\n\nGreat news! We'd like to invite you for a technical interview for the API Developer Intern position.\n\nYour application and project portfolio stood out. We've scheduled a 1-hour technical interview for Thursday, Nov 28 at 2:00 PM UTC.\n\nPlease confirm by replying to this email.\n\nBest,\nSynapse IO Recruiting`,
+        timestamp: '2025-11-23T16:00:00Z',
+        isFromUser: false,
+      },
+    ],
+  },
+];

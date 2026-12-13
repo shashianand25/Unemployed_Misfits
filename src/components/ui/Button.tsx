@@ -12,8 +12,8 @@ interface ButtonProps {
 
 const STYLES: Record<string, React.CSSProperties> = {
   primary: { background: 'linear-gradient(135deg,#7c3aed,#3b82f6)', color: '#fff', border: 'none' },
-  secondary: { background: '#12121a', color: '#f0f0ff', border: '1px solid #2a2a3e' },
-  ghost: { background: 'transparent', color: '#8888aa', border: '1px solid transparent' },
+  secondary: { background: 'var(--bg-surface)', color: 'var(--text-primary)', border: '1px solid var(--border)' },
+  ghost: { background: 'transparent', color: 'var(--text-secondary)', border: '1px solid transparent' },
   danger: { background: '#dc2626', color: '#fff', border: 'none' },
 };
 
@@ -48,4 +48,3 @@ export default function Button({ variant = 'primary', size = 'md', children, onC
     </button>
   );
 }
-

@@ -2,19 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore, useAppDispatch } from '../store/useAppStore';
 import { DEMO_ANALYSIS } from '../data/demoData';
-
-const C = {
-  bg: '#0a0a0f', surface: '#12121a', surface2: '#1a1a2e', border: '#2a2a3e',
-  text: '#f0f0ff', textSec: '#8888aa', violet: '#7c3aed', blue: '#3b82f6',
-  green: '#10b981', orange: '#f59e0b',
-};
-
-const STAT_CARDS = [
-  { label: 'Career Readiness', value: '72%', icon: '🎯', color: C.violet, desc: 'Overall readiness score' },
-  { label: 'Skills Matched', value: '3/5', icon: '✅', color: C.green, desc: 'From job requirements' },
-  { label: 'Skills to Develop', value: '2', icon: '📚', color: C.orange, desc: 'Missing from target role' },
-  { label: 'Projects Completed', value: '0/1', icon: '🏗️', color: C.blue, desc: 'Roadmap progress' },
-];
+import { useThemeColors } from '../hooks/useThemeColors';
 
 const RECENT_ACTIVITY = [
   { icon: '🔍', text: 'Analysed Backend Engineering Intern job description', time: '2h ago' },
@@ -24,6 +12,13 @@ const RECENT_ACTIVITY = [
 ];
 
 export default function DashboardPage() {
+  const C = useThemeColors();
+  const STAT_CARDS = [
+    { label: 'Career Readiness', value: '72%', icon: '🎯', color: C.violet, desc: 'Overall readiness score' },
+    { label: 'Skills Matched', value: '3/5', icon: '✅', color: C.green, desc: 'From job requirements' },
+    { label: 'Skills to Develop', value: '2', icon: '📚', color: C.orange, desc: 'Missing from target role' },
+    { label: 'Projects Completed', value: '0/1', icon: '🏗️', color: C.blue, desc: 'Roadmap progress' },
+  ];
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user, jobAnalysis, completedMilestones, isDemoMode } = useAppStore();

@@ -42,6 +42,15 @@ export interface Application {
   status: ApplicationStatus;
 }
 
+export interface TrackedApplication extends Application {
+  location?: string;
+  jobType?: 'Internship' | 'Full-Time';
+  source?: string;
+  applyUrl?: string;
+  fitReason?: string;
+  updatedAt?: string;
+}
+
 export interface InterviewQuestion {
   id: string;
   question: string;
@@ -55,8 +64,47 @@ export interface AppState {
   isDemoMode: boolean;
   completedMilestones: string[];
   applicationStatuses: Record<string, ApplicationStatus>;
+  trackedJobs: TrackedApplication[];
   practicedQuestions: string[];
   projectGithubUrls: Record<string, string>;
   jobAnalysis: JobAnalysis | null;
   isAnalysing: boolean;
+  theme: 'dark' | 'light';
+}
+
+export type GmailStatus = 'disconnected' | 'connecting' | 'connected';
+
+export interface AutoApplyJob {
+  id: string;
+  company: string;
+  role: string;
+  location: string;
+  type: 'Remote' | 'Hybrid' | 'On-site';
+  salary?: string;
+  requiredSkills: string[];
+  matchScore: number;
+  source: string;
+  postedAgo: string;
+  status: 'new' | 'applying' | 'applied' | 'replied' | 'interview' | 'rejected';
+  applicationSentAt?: string;
+  coverLetter?: string;
+  emailThreadId?: string;
+}
+
+export interface EmailThread {
+  id: string;
+  company: string;
+  role: string;
+  messages: EmailMessage[];
+  status: 'sent' | 'opened' | 'replied' | 'interview_booked';
+}
+
+export interface EmailMessage {
+  id: string;
+  from: string;
+  to: string;
+  subject: string;
+  body: string;
+  timestamp: string;
+  isFromUser: boolean;
 }

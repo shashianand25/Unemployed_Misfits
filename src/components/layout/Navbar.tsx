@@ -75,9 +75,13 @@ export function Navbar() {
         {/* Logo */}
         <a
           href="/"
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}
+          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8 }}
         >
-          <span style={{ fontSize: '20px', color: '#7c3aed' }}>⚡</span>
+          <img
+            src="/logo.jpg"
+            alt="Unemployed Misfits"
+            style={{ height: 32, width: 'auto', borderRadius: 6, objectFit: 'contain' }}
+          />
           <span
             style={{
               fontWeight: 800,

@@ -1,13 +1,9 @@
+import { useThemeColors } from '../hooks/useThemeColors';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore, useAppDispatch } from '../store/useAppStore';
 import { DEMO_ANALYSIS } from '../data/demoData';
 
-const C = {
-  bg: '#0a0a0f', surface: '#12121a', surface2: '#1a1a2e', border: '#2a2a3e',
-  text: '#f0f0ff', textSec: '#8888aa', violet: '#7c3aed', blue: '#3b82f6',
-  green: '#10b981', orange: '#f59e0b',
-};
 
 const RESOURCES = [
   { name: 'Redis Documentation', url: 'https://redis.io/docs/', icon: '📖' },
@@ -40,6 +36,7 @@ const OBJECTIVES = [
 ];
 
 export default function ProjectWorkspacePage() {
+  const C = useThemeColors();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { jobAnalysis, projectGithubUrls, completedMilestones } = useAppStore();

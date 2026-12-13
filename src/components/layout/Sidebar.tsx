@@ -1,31 +1,18 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
-  Search,
-  Target,
-  Map,
-  FolderOpen,
-  Award,
   Briefcase,
-  MessageSquare,
   Settings,
   X,
+  Zap,
 } from 'lucide-react';
 import { useAppStore, useAppDispatch } from '../../store/useAppStore';
 
 const navItems = [
-  { label: 'Overview', path: '/dashboard', icon: LayoutDashboard, end: true },
-  { label: 'Analyse Job', path: '/dashboard/analyse', icon: Search },
-  { label: 'My Skill Gaps', path: '/dashboard/skill-gap', icon: Target },
-  { label: 'Project Roadmap', path: '/dashboard/roadmap', icon: Map },
-  { label: 'My Projects', path: '/dashboard/workspace', icon: FolderOpen },
-  { label: 'Portfolio', path: '/dashboard/portfolio', icon: Award },
-  { label: 'Applications', path: '/dashboard/applications', icon: Briefcase },
-  { label: 'Interview Prep', path: '/dashboard/interview', icon: MessageSquare },
-  { label: 'Settings', path: '/dashboard/settings', icon: Settings },
+  { label: 'AI Job Search', path: '/dashboard/auto-apply', icon: Zap, badge: 'AI', end: false },
+  { label: 'Applications', path: '/dashboard/applications', icon: Briefcase, end: false },
+  { label: 'Settings', path: '/dashboard/settings', icon: Settings, end: false },
 ];
-
 function getInitials(name: string): string {
   return name
     .split(' ')
@@ -40,7 +27,7 @@ interface SidebarProps {
   onClose?: () => void;
 }
 
-export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
+export function Sidebar({ mobileOpen: _mobileOpen, onClose }: SidebarProps) {
   const { user } = useAppStore();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -52,16 +39,17 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
 
   return (
     <aside
+      className="um-sidebar"
       style={{
         width: 240,
-        background: '#12121a',
-        borderRight: '1px solid #2a2a3e',
+        background: 'var(--bg-surface)',
+        borderRight: '1px solid var(--border)',
         display: 'flex',
         flexDirection: 'column',
         height: '100vh',
         position: 'fixed',
         top: 0,
-        left: mobileOpen === false ? '-240px' : 0,
+        left: 0,
         zIndex: 40,
         transition: 'left 0.25s ease',
       }}
@@ -70,7 +58,7 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
       <div
         style={{
           padding: '20px 16px 16px',
-          borderBottom: '1px solid #2a2a3e',
+          borderBottom: '1px solid var(--border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -78,13 +66,21 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
       >
         <span
           style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
             fontWeight: 800,
             fontSize: '16px',
-            color: '#f0f0ff',
+            color: 'var(--text-primary)',
             letterSpacing: '-0.02em',
           }}
         >
-          <span style={{ color: '#7c3aed' }}>⚡</span> Misfits
+          <img
+            src="/logo.jpg"
+            alt="Unemployed Misfits"
+            style={{ height: 28, width: 'auto', borderRadius: 6, objectFit: 'contain' }}
+          />
+          Misfits
         </span>
         {onClose && (
           <button
@@ -92,7 +88,7 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#8888aa',
+              color: 'var(--text-secondary)',
               cursor: 'pointer',
               padding: '4px',
               display: 'none',
@@ -108,7 +104,7 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
       <div
         style={{
           padding: '16px',
-          borderBottom: '1px solid #2a2a3e',
+          borderBottom: '1px solid var(--border)',
         }}
       >
         {/* Avatar */}
@@ -130,17 +126,17 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
         >
           {user ? getInitials(user.name) : '?'}
         </div>
-        <div style={{ color: '#f0f0ff', fontWeight: 700, fontSize: '14px', marginBottom: '2px' }}>
+        <div style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '14px', marginBottom: '2px' }}>
           Welcome back, {user?.name?.split(' ')[0] ?? 'Misfit'}!
         </div>
-        <div style={{ color: '#8888aa', fontSize: '12px', lineHeight: 1.4 }}>
+        <div style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.4 }}>
           Let's turn skills into opportunities
         </div>
       </div>
 
       {/* Navigation */}
       <nav style={{ flex: 1, padding: '10px 8px', overflowY: 'auto' }}>
-        {navItems.map(({ label, path, icon: Icon, end }) => (
+        {navItems.map(({ label, path, icon: Icon, end, badge }) => (
           <NavLink
             key={path}
             to={path}
@@ -156,13 +152,28 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
               textDecoration: 'none',
               fontSize: '14px',
               fontWeight: isActive ? 600 : 400,
-              color: isActive ? '#fff' : '#8888aa',
+              color: isActive ? '#fff' : 'var(--text-secondary)',
               background: isActive ? '#7c3aed' : 'transparent',
               transition: 'all 0.15s',
             })}
           >
             <Icon size={16} />
-            {label}
+            <span style={{ flex: 1 }}>{label}</span>
+            {badge && (
+              <span
+                style={{
+                  fontSize: '9px',
+                  fontWeight: 800,
+                  color: '#fff',
+                  background: '#7c3aed',
+                  padding: '2px 5px',
+                  borderRadius: '4px',
+                  letterSpacing: '0.03em',
+                }}
+              >
+                {badge}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>
@@ -171,7 +182,7 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
       <div
         style={{
           padding: '12px 16px',
-          borderTop: '1px solid #2a2a3e',
+          borderTop: '1px solid var(--border)',
         }}
       >
         <button

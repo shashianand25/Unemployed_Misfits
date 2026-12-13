@@ -1,16 +1,13 @@
+import { useThemeColors } from '../hooks/useThemeColors';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore, useAppDispatch } from '../store/useAppStore';
 import { DEMO_ANALYSIS } from '../data/demoData';
 import type { Milestone } from '../types';
 
-const C = {
-  bg: '#0a0a0f', surface: '#12121a', surface2: '#1a1a2e', border: '#2a2a3e',
-  text: '#f0f0ff', textSec: '#8888aa', violet: '#7c3aed', blue: '#3b82f6',
-  green: '#10b981', orange: '#f59e0b',
-};
 
 function MilestoneCard({ milestone, index, completed, onToggle }: { milestone: Milestone; index: number; completed: boolean; onToggle: () => void }) {
+  const C = useThemeColors();
   const [expanded, setExpanded] = useState(index === 0);
   const isLocked = milestone.status === 'locked' && !completed;
   const isActive = milestone.status === 'active' || completed;
@@ -67,6 +64,7 @@ function MilestoneCard({ milestone, index, completed, onToggle }: { milestone: M
 }
 
 export default function ProjectRoadmapPage() {
+  const C = useThemeColors();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { jobAnalysis, completedMilestones } = useAppStore();

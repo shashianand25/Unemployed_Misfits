@@ -25,20 +25,20 @@ export default function StepIndicator({ steps, currentStep }: StepIndicatorProps
                   justifyContent: 'center',
                   fontWeight: 700,
                   fontSize: '0.8rem',
-                  background: done ? '#10b981' : active ? '#7c3aed' : '#1a1a2e',
-                  border: `2px solid ${done ? '#10b981' : active ? '#7c3aed' : '#2a2a3e'}`,
-                  color: done || active ? '#fff' : '#8888aa',
+                  background: done ? '#10b981' : active ? '#7c3aed' : 'var(--bg-surface2)',
+                  border: `2px solid ${done ? '#10b981' : active ? '#7c3aed' : 'var(--border)'}`,
+                  color: done || active ? '#fff' : 'var(--text-secondary)',
                   transition: 'all 0.2s',
                 }}
               >
                 {done ? <Check size={14} /> : i + 1}
               </div>
-              <span style={{ fontSize: '0.65rem', color: active ? '#f0f0ff' : '#8888aa', textAlign: 'center', maxWidth: 60 }}>
+              <span style={{ fontSize: '0.65rem', color: active ? 'var(--text-primary)' : 'var(--text-secondary)', textAlign: 'center', maxWidth: 60 }}>
                 {label}
               </span>
             </div>
             {i < steps.length - 1 && (
-              <div style={{ flex: 1, height: 2, background: i < currentStep ? '#10b981' : '#2a2a3e', margin: '0 4px', marginBottom: 20, transition: 'background 0.2s' }} />
+              <div style={{ flex: 1, height: 2, background: i < currentStep ? '#10b981' : 'var(--border)', margin: '0 4px', marginBottom: 20, transition: 'background 0.2s' }} />
             )}
           </React.Fragment>
         );
@@ -46,4 +46,3 @@ export default function StepIndicator({ steps, currentStep }: StepIndicatorProps
     </div>
   );
 }
-

@@ -1,26 +1,23 @@
+import { useThemeColors } from '../hooks/useThemeColors';
 import React, { useState } from 'react';
 import { useAppStore, useAppDispatch } from '../store/useAppStore';
 import { DEMO_ANALYSIS } from '../data/demoData';
 
-const C = {
-  bg: '#0a0a0f', surface: '#12121a', surface2: '#1a1a2e', border: '#2a2a3e',
-  text: '#f0f0ff', textSec: '#8888aa', violet: '#7c3aed', blue: '#3b82f6',
-  green: '#10b981', orange: '#f59e0b',
-};
 
 const SKILL_EVIDENCE = [
-  { name: 'Python', status: 'Demonstrated', color: C.green, desc: 'Used in core project implementation' },
-  { name: 'Redis', status: 'Learning', color: C.blue, desc: 'Currently building Redis integration' },
-  { name: 'Docker', status: 'Learning', color: C.blue, desc: 'Containerisation milestone in progress' },
+  { name: 'Python', status: 'Demonstrated', color: '#10b981', desc: 'Used in core project implementation' },
+  { name: 'Redis', status: 'Learning', color: '#3b82f6', desc: 'Currently building Redis integration' },
+  { name: 'Docker', status: 'Learning', color: '#3b82f6', desc: 'Containerisation milestone in progress' },
 ];
 
 const STATUS_INFO = [
-  { label: 'Learning', color: C.blue, desc: 'You\'re actively developing this skill in your project' },
-  { label: 'Demonstrated', color: C.green, desc: 'You\'ve used this skill in a completed project component' },
-  { label: 'Verified', color: C.orange, desc: 'An expert has reviewed and confirmed your proficiency' },
+  { label: 'Learning', color: '#3b82f6', desc: 'You\'re actively developing this skill in your project' },
+  { label: 'Demonstrated', color: '#10b981', desc: 'You\'ve used this skill in a completed project component' },
+  { label: 'Verified', color: '#f59e0b', desc: 'An expert has reviewed and confirmed your proficiency' },
 ];
 
 export default function PortfolioPage() {
+  const C = useThemeColors();
   const dispatch = useAppDispatch();
   const { jobAnalysis, projectGithubUrls, completedMilestones } = useAppStore();
   const analysis = jobAnalysis || DEMO_ANALYSIS;
